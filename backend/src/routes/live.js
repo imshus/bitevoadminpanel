@@ -69,7 +69,7 @@ router.get('/', async (req, res) => {
       dispatchedAt: o.dispatchedAt || null,
       customerName: o.customerName,
       customerPhone: o.customerPhone,
-      address: o.address ? { label: o.address.label || '', line1: o.address.line1 || '', line2: o.address.line2 || '', landmark: o.address.landmark || '', area: o.address.area || '' } : null,
+      address: o.address ? { label: o.address.label || '', line1: o.address.line1 || '', line2: o.address.line2 || '', landmark: o.address.landmark || '', area: o.address.area || '', receiverName: o.address.receiverName || '', receiverPhone: o.address.receiverPhone || '' } : null,
       drop: drops.get(o._id), // { lat, lng, approx? }: approx = from the typed address, not a pin
       agentId: o.agentId || null,
       agentName: o.agentName || null,

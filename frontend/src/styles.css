@@ -642,6 +642,8 @@ textarea.input { height: auto; padding: 11px 14px; resize: vertical; }
 .address-box__head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 4px; font-size: 13px; }
 .address-box__text { overflow-wrap: anywhere; }
 .address-box__map { font-size: 12.5px; }
+.address-box__receiver { margin-bottom: 4px; }
+.address-box__receiver a { font-weight: 600; }
 .address-box__actions { display: flex; flex-direction: column; gap: 8px; }
 .order-note {
   display: flex; gap: 8px; align-items: flex-start; margin-bottom: 10px;

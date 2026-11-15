@@ -89,7 +89,8 @@ function DeliveryAddress({ order }) {
   if (!a) return <p className="muted">No address was saved with this order.</p>;
 
   const copy = async () => {
-    const text = [order.customerName, order.customerPhone, addressLine(a), hasPin(a) && mapsUrl(a)].filter(Boolean).join('\n');
+    // The person at the door first: the receiver the customer named on the address, else the customer.
+    const text = [a.receiverName || order.customerName, a.receiverPhone || order.customerPhone, addressLine(a), hasPin(a) && mapsUrl(a)].filter(Boolean).join('\n');
     if (await copyText(text)) toast('Address copied');
     else toast('Couldn’t copy the address', 'critical');
   };
@@ -102,6 +103,11 @@ function DeliveryAddress({ order }) {
           <span className="tag">{a.label || 'Address'}</span>
           {a.area && <span className="muted">{a.area}</span>}
         </p>
+        {a.receiverPhone && (
+          <p className="address-box__receiver">
+            Receiver: <strong>{a.receiverName || order.customerName}</strong> · <a href={`tel:${a.receiverPhone.replace(/[^\d+]/g, '')}`}>{a.receiverPhone}</a>
+          </p>
+        )}
         {a.line1 && <p><strong>{a.line1}</strong></p>}
         {a.line2 && <p>{a.line2}</p>}
         {a.landmark && <p>Landmark: {a.landmark}</p>}
@@ -397,7 +403,7 @@ export default function Orders() {
 
   const all = data || [];
   const q = query.trim().toLowerCase();
-  const searched = all.filter(o => !q || `${o.orderNo} ${o.customerName} ${o.customerPhone} ${o.agentName || ''} ${addressLine(o.address)} ${o.address?.area || ''}`.toLowerCase().includes(q));
+  const searched = all.filter(o => !q || `${o.orderNo} ${o.customerName} ${o.customerPhone} ${o.agentName || ''} ${addressLine(o.address)} ${o.address?.area || ''} ${o.address?.receiverName || ''} ${o.address?.receiverPhone || ''}`.toLowerCase().includes(q));
   const rows = searched.filter(STATUS_FILTERS.find(f => f.value === status).match);
   const shown = rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const count = key => all.filter(o => o.status === key).length;
@@ -471,6 +477,9 @@ export default function Orders() {
                         <td className="nowrap">
                           <div className="cell-title">{o.customerName}</div>
                           <div className="cell-sub">{o.customerPhone}</div>
+                          {o.address?.receiverPhone && (o.address.receiverPhone !== o.customerPhone || o.address.receiverName !== o.customerName) && (
+                            <div className="cell-sub" title="Receives the order">Receiver: {o.address.receiverName} · {o.address.receiverPhone}</div>
+                          )}
                           {o.address && (
                             <div className="cell-sub cell-addr" title={addressLine(o.address)}>
                               <MapPin size={12} /><span>{addressShort(o.address)}</span>

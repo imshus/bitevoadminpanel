@@ -345,8 +345,12 @@ function OrderCard({ order, rider, onPick, onClose }) {
         ) : (
           <Person avatar={<Bike size={16} />} tone="none" name="No rider yet" sub="Assign one on the Orders page" />
         )}
-        <Person avatar={<MapPin size={16} />} tone="home" name={order.customerName} phone={order.customerPhone}
-          sub={order.address ? `${addressShort(order.address)}${order.address.landmark ? ` · near ${order.address.landmark}` : ''}` : 'No address on this order'} />
+        {/* The person at the door: the receiver the customer named on the address, else the customer. */}
+        <Person avatar={<MapPin size={16} />} tone="home" name={order.address?.receiverName || order.customerName} phone={order.address?.receiverPhone || order.customerPhone}
+          sub={[
+            order.address ? `${addressShort(order.address)}${order.address.landmark ? ` · near ${order.address.landmark}` : ''}` : 'No address on this order',
+            order.address?.receiverPhone && order.address.receiverPhone !== order.customerPhone && `Ordered by ${order.customerName} · ${order.customerPhone}`,
+          ].filter(Boolean).join(' · ')} />
       </div>
       {order.drop?.approx && <p className="lm-float__note">The customer typed this address without a map pin, so the home, route and arrival time are approximate (for its area).</p>}
       {!hasPoint(order.drop) && <p className="lm-float__note">Typed without a map pin and the area couldn’t be found, so the home isn’t on the map.</p>}
